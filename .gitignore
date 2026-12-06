@@ -1,0 +1,13 @@
+# Local per-host backend settings (created from backend/env/*.env)
+backend/.env
+
+# Logs and test output captured locally
+*.log
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.dbcollected-files.txt
