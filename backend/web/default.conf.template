@@ -1,0 +1,13 @@
+server {
+    listen 80;
+
+    location = /health {
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        default_type text/html;
+        return 200 "<h1>Website</h1><p>service=web backend=${BACKEND_ID}</p>\n";
+    }
+}
