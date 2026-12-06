@@ -1,0 +1,21 @@
+services:
+  web:
+    image: nginx:stable-alpine
+    container_name: web
+    environment:
+      BACKEND_ID: ${BACKEND_ID}
+    volumes:
+      - ./web/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "${BACKEND_IP}:8080:80"
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    image: ha-gateway-api:1.0
+    container_name: api
+    environment:
+      BACKEND_ID: ${BACKEND_ID}
+    ports:
+      - "${BACKEND_IP}:8000:8000"
+    restart: unless-stopped
