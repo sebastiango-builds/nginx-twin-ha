@@ -1,0 +1,26 @@
+for i in 1 2 3 4 5 6; do curl -s -o /tmp/r -w "%{http_code} %{time_total}s " http://10.71.1.21/api/; cat /tmp/r; echo; done
+200 0.004924s {"service":"api","backend":"app02"}
+200 0.002959s {"service":"api","backend":"app02"}
+200 0.002398s {"service":"api","backend":"app02"}
+200 0.002886s {"service":"api","backend":"app02"}
+200 0.002701s {"service":"api","backend":"app02"}
+200 0.002992s {"service":"api","backend":"app02"}
+for i in 1 2 3 4 5 6; do curl -s -o /tmp/r -w "%{http_code} %{time_total}s " http://10.71.1.21/api/; cat /tmp/r; echo; done
+200 0.004638s {"service":"api","backend":"app02"}
+200 0.015781s {"service":"api","backend":"app01"}
+200 0.002470s {"service":"api","backend":"app02"}
+200 0.002678s {"service":"api","backend":"app01"}
+200 0.002387s {"service":"api","backend":"app02"}
+200 0.002356s {"service":"api","backend":"app01"}
+for i in 1 2 3 4 5 6; do curl -s -o /tmp/r -w "%{http_code} %{time_total}s " http://10.71.1.21/api/; cat /tmp/r; echo; done
+200 2.007469s {"service":"api","backend":"app02"}
+200 0.002624s {"service":"api","backend":"app02"}
+200 2.004864s {"service":"api","backend":"app02"}
+200 0.002395s {"service":"api","backend":"app02"}
+200 2.005125s {"service":"api","backend":"app02"}
+200 0.002361s {"service":"api","backend":"app02"}
+sleep 10; for i in 1 2 3 4; do curl -s http://10.71.1.21/api/; echo; done
+{"service":"api","backend":"app01"}
+{"service":"api","backend":"app02"}
+{"service":"api","backend":"app01"}
+{"service":"api","backend":"app02"}
