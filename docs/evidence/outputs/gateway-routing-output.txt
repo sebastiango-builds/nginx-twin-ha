@@ -1,0 +1,17 @@
+for g in 10.71.1.21 10.71.1.22; do echo "== $g"; for i in 1 2; do curl -s http://$g/; curl -s http://$g/api/; echo; done; curl -s -H "X-Forwarded-For: 1.2.3.4" http://$g/api/whoami | grep -o '"x-forwarded-for":"[^"]*"'; done
+== 10.71.1.21
+<h1>Website</h1><p>service=web backend=app01</p>
+{"service":"api","backend":"app01"}
+<h1>Website</h1><p>service=web backend=app02</p>
+{"service":"api","backend":"app02"}
+"x-forwarded-for":"10.71.1.42"
+== 10.71.1.22
+<h1>Website</h1><p>service=web backend=app01</p>
+{"service":"api","backend":"app01"}
+<h1>Website</h1><p>service=web backend=app02</p>
+{"service":"api","backend":"app02"}
+"x-forwarded-for":"10.71.1.42"
+curl -s http://10.71.1.20/; curl -s http://10.71.1.20/api/; echo; ip neigh show 10.71.1.20
+<h1>Website</h1><p>service=web backend=app01</p>
+{"service":"api","backend":"app01"}
+10.71.1.20 dev eth0 lladdr bc:24:11:48:4a:1a REACHABLE
