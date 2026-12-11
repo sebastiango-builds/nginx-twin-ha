@@ -1,0 +1,9 @@
+# Gateway slow request (run 2, 2026-12-02), run on gw01 against its own address.
+# slow and failing API requests through gw01
+curl -s -o /dev/null -w "slow3 %{http_code} %{time_total}s\n" "http://10.71.1.21/api/slow?seconds=3"; curl -s -o /dev/null -w "slow20 %{http_code} %{time_total}s\n" "http://10.71.1.21/api/slow?seconds=20"; curl -s -w " fail %{http_code}\n" http://10.71.1.21/api/fail
+slow3 200 3.011290s
+slow20 504 15.011731s
+{"service":"api","backend":"app01","error":"simulated failure"} fail 500
+# matching Nginx error.log entry on gw01 (times UTC)
+tail -n 5 /var/log/nginx/error.log
+2026/12/02 06:42:29 [error] 1088#1088: *23 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.71.1.21, server: _, request: "GET /api/slow?seconds=20 HTTP/1.1", upstream: "http://10.71.1.32:8000/api/slow?seconds=20", host: "10.71.1.21"

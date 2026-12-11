@@ -1,0 +1,94 @@
+# Client test scripts on lab01-client: hash check, logs of 2026-12-06 and a live run of 2026-12-10.
+# Changed: home path shortened to ~/ ; nothing else.
+### CL-23 files present (name, size, modification time)
+~/check-routing.sh 2223 B 2026-12-06 17:59:34.312498715 +0000
+~/failover-loop.sh 1488 B 2026-12-06 17:59:53.896191498 +0000
+~/check-backends.sh 1475 B 2026-12-06 17:07:03.719714542 +0000
+~/check-routing.log 503 B 2026-12-06 18:09:52.035026818 +0000
+~/loop-nginx-stop.log 2208 B 2026-12-06 18:19:09.993950084 +0000
+~/check-backends.log 437 B 2026-12-06 18:10:17.446643653 +0000
+RESULT: INFO
+
+### CL-23 scripts on the client are identical to tests/ in this repo
+check-routing.sh: same as tests/check-routing.sh
+failover-loop.sh: same as tests/failover-loop.sh
+check-backends.sh: same as tests/check-backends.sh
+RESULT: PASS
+
+### CL-23 check-routing.log (2026-12-06)
+Target: 10.71.1.20 (client address 10.71.1.42)
+PASS  / is answered by the website pool
+PASS  /api/ is answered by the API pool
+PASS  web pool uses both backends
+PASS  api pool uses both backends
+PASS  /api/whoami returns 200 (prefix kept)
+PASS  x-real-ip is the client 10.71.1.42
+PASS  x-forwarded-for is the client 10.71.1.42
+PASS  fake client header 1.2.3.4 is replaced
+PASS  x-forwarded-proto is http
+PASS  /gateway-health answers locally
+PASS  /api/fail returns 500 (not retried)
+All checks passed.
+RESULT: PASS
+
+### CL-23 loop-nginx-stop.log (2026-12-06): summary and non-200 lines
+lines total: 124
+lines with 200: 114
+-- lines not 200:
+18:18:17.487 000
+18:18:18.001 000
+18:18:18.518 000
+18:18:19.031 000
+18:18:19.544 000
+18:18:20.056 000
+-- summary lines:
+# url: http://10.71.1.20/api/  requests: 120  failed: 6
+# last OK before outage: 18:18:16.972
+# first OK after outage: 18:18:21.570
+# interruption (upper bound): 4.6 s
+RESULT: INFO
+
+### CL-23 check-backends.log (2026-12-06)
+PASS  app01 web /health returns 200
+PASS  app01 api /health returns 200
+PASS  app01 web names itself
+PASS  app01 api names itself
+PASS  app01 whoami reports client 10.71.1.42
+PASS  app01 /api/fail returns 500
+PASS  app02 web /health returns 200
+PASS  app02 api /health returns 200
+PASS  app02 web names itself
+PASS  app02 api names itself
+PASS  app02 whoami reports client 10.71.1.42
+PASS  app02 /api/fail returns 500
+All checks passed.
+RESULT: PASS
+
+### CL-23 check-routing.sh runs now against the VIP (GET requests only)
+run at 2026-12-10 09:04:52 UTC
+Target: 10.71.1.20 (client address 10.71.1.42)
+PASS  / is answered by the website pool
+PASS  /api/ is answered by the API pool
+PASS  web pool uses both backends
+PASS  api pool uses both backends
+PASS  /api/whoami returns 200 (prefix kept)
+PASS  x-real-ip is the client 10.71.1.42
+PASS  x-forwarded-for is the client 10.71.1.42
+PASS  fake client header 1.2.3.4 is replaced
+PASS  x-forwarded-proto is http
+PASS  /gateway-health answers locally
+PASS  /api/fail returns 500 (not retried)
+All checks passed.
+RESULT: PASS
+
+### CL-23 failover-loop.sh runs now (6 requests, no failure triggered)
+run at 2026-12-10 09:04:52 UTC
+09:04:52.301 200
+09:04:52.816 200
+09:04:53.332 200
+09:04:53.846 200
+09:04:54.361 200
+09:04:54.876 200
+# url: http://10.71.1.20/api/  requests: 6  failed: 0
+# no failed requests
+RESULT: PASS

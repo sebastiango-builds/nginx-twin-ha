@@ -1,0 +1,41 @@
+# Backend loss triggers and gateway view (run 2, 2026-12-02, times UTC).
+# app01: API container stopped
+cd /opt/ha-gateway/backend && docker compose stop api && docker compose ps
+[+] stop 0/1
+  Container api Stopping  0.6s  [SHORT: x 6, only the time differs; last one shown]
+[+] stop 1/1
+  Container api Stopped  0.6s
+NAME      IMAGE                 COMMAND                  SERVICE   CREATED      STATUS          PORTS
+web       nginx:stable-alpine   "/docker-entrypoint."   web       4 days ago   Up 26 minutes   10.71.1.31:8080->80/tcp
+# gw01: the stopped API on app01 shows as 'Connection refused' (06:44:59 UTC)
+2026/12/02 06:44:59 [error] 1088#1088: *29 connect() failed (111: Connection refused) while connecting to upstream, client: 10.71.1.42, server: _, request: "GET /api/ HTTP/1.1", upstream: "http://10.71.1.31:8000/api/", host: "10.71.1.21"
+2026/12/02 06:44:59 [error] 1088#1088: *32 connect() failed (111: Connection refused) while connecting to upstream, client: 10.71.1.42, server: _, request: "GET /api/ HTTP/1.1", upstream: "http://10.71.1.31:8000/api/", host: "10.71.1.21"
+2026/12/02 06:44:59 [error] 1088#1088: *35 connect() failed (111: Connection refused) while connecting to upstream, client: 10.71.1.42, server: _, request: "GET /api/ HTTP/1.1", upstream: "http://10.71.1.31:8000/api/", host: "10.71.1.21"
+# app01: API container started again
+docker compose start api && sleep 5 && docker compose ps
+[+] start 0/1
+  Container api Starting  0.3s  [SHORT: x 3, only the time differs; last one shown]
+[+] start 1/1
+  Container api Started  0.3s
+NAME      IMAGE                 COMMAND                  SERVICE   CREATED      STATUS          PORTS
+api       ha-gateway-api:1.0    "uvicorn main:app --"   api       4 days ago   Up 5 seconds    10.71.1.31:8000->8000/tcp
+# app01: drop test, packets from gw01 to app01:8000 dropped
+nft add table inet ha_test && nft add chain inet ha_test pre '{ type filter hook prerouting priority -300; }' && nft add rule inet ha_test pre ip saddr 10.71.1.21 tcp dport 8000 drop && nft list table inet ha_test
+table inet ha_test {
+chain pre {
+type filter hook prerouting priority raw; policy accept;
+ip saddr 10.71.1.21 tcp dport 8000 drop
+}
+}
+# gw01: the dropped backend shows as 'Connection timed out' while connecting (06:51 UTC)
+grep "while connecting to upstream" /var/log/nginx/error.log | tail -n 3
+2026/12/02 06:51:01 [error] 1099#1099: *45 upstream timed out (110: Connection timed out) while connecting to upstream, client: 10.71.1.42, server: _, request: "GET /api/ HTTP/1.1", upstream: "http://10.71.1.31:8000/api/", host: "10.71.1.21"
+2026/12/02 06:51:03 [error] 1099#1099: *49 upstream timed out (110: Connection timed out) while connecting to upstream, client: 10.71.1.42, server: _, request: "GET /api/ HTTP/1.1", upstream: "http://10.71.1.31:8000/api/", host: "10.71.1.21"
+2026/12/02 06:51:05 [error] 1099#1099: *52 upstream timed out (110: Connection timed out) while connecting to upstream, client: 10.71.1.42, server: _, request: "GET /api/ HTTP/1.1", upstream: "http://10.71.1.31:8000/api/", host: "10.71.1.21"
+# app01: drop rule removed
+nft delete table inet ha_test && nft list tables
+table ip nat
+table ip filter
+table ip6 nat
+table ip6 filter
+table ip raw

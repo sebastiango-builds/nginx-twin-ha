@@ -10,4 +10,5 @@ backend/.env
 *.swp
 *~
 .DS_Store
-Thumbs.dbcollected-files.txt
+Thumbs.db
+collected-files.txt
