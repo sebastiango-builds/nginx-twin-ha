@@ -1,0 +1,22 @@
+# Gateway failover trigger (run 2, 2026-12-02, times UTC).
+# gw01 holds the VIP before the test (its link-local address carries MAC bc:24:11:48:4a:1a)
+keepalived -t && systemctl restart keepalived && sleep 5 && systemctl is-active keepalived && ip -br addr show eth0 && journalctl -u keepalived --no-pager -n 8
+active
+eth0             UP             10.71.1.21/24 10.71.1.20/24 fe80::be24:11ff:fe48:4a1a/64
+# gw01: failure trigger
+systemctl stop nginx
+# gw01: FAULT, then Nginx started again, gw01 returns as BACKUP and does not take the VIP back
+journalctl -u keepalived --no-pager -n 3; systemctl start nginx && sleep 8 && journalctl -u keepalived --no-pager -n 3; ip -br addr show eth0
+Dec 02 07:06:37 gw01 Keepalived_vrrp[1635]: Script `chk_nginx` now returning 7
+Dec 02 07:06:39 gw01 Keepalived_vrrp[1635]: VRRP_Script(chk_nginx) failed (exited with status 7)
+Dec 02 07:06:39 gw01 Keepalived_vrrp[1635]: (VI_GW) Entering FAULT STATE
+Dec 02 07:11:33 gw01 Keepalived_vrrp[1635]: Script `chk_nginx` now returning 0
+Dec 02 07:11:35 gw01 Keepalived_vrrp[1635]: VRRP_Script(chk_nginx) succeeded
+Dec 02 07:11:35 gw01 Keepalived_vrrp[1635]: (VI_GW) Entering BACKUP STATE
+eth0             UP             10.71.1.21/24 fe80::be24:11ff:fe48:4a1a/64
+# client: 120 requests to http://10.71.1.20/api/, 07:13:28.955 to 07:14:30.142, all 200 (summarised)
+07:13:28.955 200
+07:14:30.142 200
+# client: VIP still on gw02's MAC after gw01 returned (nopreempt)
+ip neigh show 10.71.1.20
+10.71.1.20 dev eth0 lladdr bc:24:11:84:d2:48 REACHABLE
