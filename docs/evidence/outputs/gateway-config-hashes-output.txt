@@ -1,0 +1,23 @@
+# Gateway config hashes (run 2, 2026-12-02).
+# gw01: command shortened to the sha256sum part (git log left out), then the output: repo copy of the Nginx config
+sha256sum nginx/ha-gateway.conf
+9df60cfe79df186505fc8708926f2b8698186dc1b23674d8bd965a4c29881c2d  nginx/ha-gateway.conf
+# gw01: live Nginx config
+curl -s http://127.0.0.1/gateway-health; sha256sum /etc/nginx/conf.d/ha-gateway.conf
+gateway ok
+9df60cfe79df186505fc8708926f2b8698186dc1b23674d8bd965a4c29881c2d  /etc/nginx/conf.d/ha-gateway.conf
+# gw02: live Nginx config
+nginx -t && systemctl reload nginx && sleep 1 && curl -s http://127.0.0.1/gateway-health; sha256sum /etc/nginx/conf.d/ha-gateway.conf
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+gateway ok
+9df60cfe79df186505fc8708926f2b8698186dc1b23674d8bd965a4c29881c2d  /etc/nginx/conf.d/ha-gateway.conf
+# gw01: repo copy of the gw02 Keepalived config
+sha256sum keepalived/gw02.conf
+4ab5c5565ffe5f6827fc2d822379bee9b1614de6f6d20722c5df8f40820c6c0b  keepalived/gw02.conf
+# gw02: live Keepalived config
+sha256sum /etc/keepalived/keepalived.conf
+4ab5c5565ffe5f6827fc2d822379bee9b1614de6f6d20722c5df8f40820c6c0b  /etc/keepalived/keepalived.conf
+# gw01.conf has no sha256 line in run 2. The repo file is a copy of the live file.
+# The live file was written from a heredoc; it equals gateway/keepalived/gw01.conf except two blank lines (dropped when the log was shortened).
+cp /etc/keepalived/keepalived.conf keepalived/gw01.conf

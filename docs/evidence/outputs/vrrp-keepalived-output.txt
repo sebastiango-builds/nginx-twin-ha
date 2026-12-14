@@ -1,0 +1,35 @@
+keepalived -t && systemctl restart keepalived && sleep 5 && systemctl is-active keepalived && ip -br addr show eth0 && journalctl -u keepalived --no-pager -n 6
+active
+eth0             UP             10.71.1.22/24 fe80::be24:11ff:fe84:d248/64
+Dec 02 07:01:18 gw02 Keepalived[1486]: NOTICE: setting config option max_auto_priority should result in better keepalived performance
+Dec 02 07:01:18 gw02 Keepalived[1486]: Starting VRRP child process, pid=1487
+Dec 02 07:01:18 gw02 Keepalived[1486]: Startup complete
+Dec 02 07:01:18 gw02 systemd[1]: Started keepalived.service - Keepalive Daemon (LVS and VRRP).
+Dec 02 07:01:18 gw02 Keepalived_vrrp[1487]: VRRP_Script(chk_nginx) succeeded
+Dec 02 07:01:18 gw02 Keepalived_vrrp[1487]: (VI_GW) Entering BACKUP STATE
+timeout 5 tcpdump -ni eth0 -c 3 ip proto 112
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+07:03:42.729220 IP 10.71.1.21 > 10.71.1.22: VRRPv2, Advertisement, vrid 20, prio 150, authtype none, intvl 1s, length 20
+07:03:43.729520 IP 10.71.1.21 > 10.71.1.22: VRRPv2, Advertisement, vrid 20, prio 150, authtype none, intvl 1s, length 20
+07:03:44.729700 IP 10.71.1.21 > 10.71.1.22: VRRPv2, Advertisement, vrid 20, prio 150, authtype none, intvl 1s, length 20
+3 packets captured
+3 packets received by filter
+0 packets dropped by kernel
+sysctl net.ipv4.ip_nonlocal_bind; python3 -c "import socket; s=socket.socket(); s.bind(('10.71.1.20', 8099)); print('bind OK')"
+net.ipv4.ip_nonlocal_bind = 0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import socket; s=socket.socket(); s.bind(('10.71.1.20', 8099)); print('bind OK')
+                                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 99] Cannot assign requested address
+sysctl -w net.ipv4.ip_nonlocal_bind=1 && python3 -c "import socket; s=socket.socket(); s.bind(('10.71.1.20', 8099)); print('bind OK')"; sysctl -w net.ipv4.ip_nonlocal_bind=0
+net.ipv4.ip_nonlocal_bind = 1
+bind OK
+net.ipv4.ip_nonlocal_bind = 0
+journalctl -u keepalived --no-pager -n 3
+Dec 02 07:01:18 gw02 Keepalived_vrrp[1487]: VRRP_Script(chk_nginx) succeeded
+Dec 02 07:01:18 gw02 Keepalived_vrrp[1487]: (VI_GW) Entering BACKUP STATE
+Dec 02 07:06:39 gw02 Keepalived_vrrp[1487]: (VI_GW) Entering MASTER STATE
+sha256sum /etc/keepalived/keepalived.conf
+4ab5c5565ffe5f6827fc2d822379bee9b1614de6f6d20722c5df8f40820c6c0b  /etc/keepalived/keepalived.conf
